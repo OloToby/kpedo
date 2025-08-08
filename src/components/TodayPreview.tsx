@@ -13,11 +13,15 @@ export default function TodayPreview() {
 
   useEffect(() => {
     const u = auth.currentUser;
-    if (!u) { setReady(true); return; }
+    if (!u) {
+      setReady(true);
+      return;
+    }
 
     const ref = doc(db, "users", u.uid, "days", todayKey());
     const unsub = onSnapshot(ref, (snap) => {
-      setData(snap.exists() ? (snap.data() as any) : null);
+      // Correction de l'erreur : Utilisation du type DayDoc au lieu de 'any'
+      setData(snap.exists() ? (snap.data() as DayDoc) : null);
       setReady(true);
     });
 
@@ -25,16 +29,16 @@ export default function TodayPreview() {
   }, []);
 
   if (!ready) {
-    return (
-      <div className="card card-p">Chargement…</div>
-    );
+    return <div className="card card-p">Chargement…</div>;
   }
 
   if (!auth.currentUser) {
     return (
       <div className="card card-p">
         <div className="mb-2 text-sm text-gray-600">Aperçu du jour</div>
-        <p className="text-sm text-gray-600">Connecte‑toi pour voir tes stats du jour.</p>
+        <p className="text-sm text-gray-600">
+          Connecte‑toi pour voir tes stats du jour.
+        </p>
       </div>
     );
   }
@@ -51,14 +55,18 @@ export default function TodayPreview() {
   }
 
   const target = Number(data.target) || 0;
-  const count  = Number(data.count)  || 0;
+  const count = Number(data.count) || 0;
   const pct = target > 0 ? Math.min(100, (count / target) * 100) : 0;
 
   return (
     <div className="card card-p">
       <div className="mb-4 flex items-center justify-between">
         <div className="text-sm text-gray-600">Aperçu du jour</div>
-        <span className={`rounded-full px-2 py-0.5 text-xs ${pct <= 100 ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+        <span
+          className={`rounded-full px-2 py-0.5 text-xs ${
+            pct <= 100 ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+          }`}
+        >
           {pct <= 100 ? "Objectif en vue" : "Au‑dessus"}
         </span>
       </div>

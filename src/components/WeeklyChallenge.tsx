@@ -7,6 +7,17 @@ import { endOfISOWeek, isWithin, startOfISOWeek, weekIdFor } from "@/lib/dates";
 
 type Day = { id: string; count: number; target: number };
 
+// Type pour les données que l'on attend de Firestore
+type FirestoreDayData = {
+  count?: number;
+  target?: number;
+};
+
+// Type pour les données de challenge
+type ChallengeData = {
+  goal?: number;
+};
+
 export default function WeeklyChallenge() {
   const [goalInput, setGoalInput] = useState<number>(70);
   const [weekId, setWeekId] = useState<string>("");
@@ -21,14 +32,16 @@ export default function WeeklyChallenge() {
 
     const unsub = onSnapshot(collection(db, "users", user.uid, "days"), (snap) => {
       const list: Day[] = snap.docs.map((d) => {
-        const x = d.data() as any;
+        // Utilisation du type FirestoreDayData au lieu de 'any'
+        const x = d.data() as FirestoreDayData;
         return { id: d.id, count: Number(x.count) || 0, target: Number(x.target) || 0 };
       });
       setDays(list);
     });
 
     getDoc(doc(db, "users", user.uid, "challenges", weekId)).then((d) => {
-      setGoal(d.exists() ? Number((d.data() as any).goal) || null : null);
+      // Utilisation du type ChallengeData au lieu de 'any'
+      setGoal(d.exists() ? Number((d.data() as ChallengeData).goal) || null : null);
     });
 
     return () => unsub();
@@ -64,6 +77,7 @@ export default function WeeklyChallenge() {
   };
 
   useEffect(() => {
+    // Ajout de vérifications pour éviter les erreurs d'exécution
     if (!auth.currentUser || !weekId || goal === null) return;
     setDoc(
       doc(db, "users", auth.currentUser.uid, "challenges", weekId),
@@ -107,7 +121,7 @@ export default function WeeklyChallenge() {
             />
           </div>
           <button className="btn btn-primary">Fixer l’objectif</button>
-          <span className="text-xs text-gray-500">Ex : 70 ≈ 10/jour</span>
+          <span className="text-xs text-gray-500">Ex : 70 ≈ 10/jour</span>
         </form>
       ) : (
         <div className="space-y-2">
@@ -122,6 +136,7 @@ export default function WeeklyChallenge() {
           <div className="h-3 w-full overflow-hidden rounded-full bg-gray-200">
             <div
               className={`h-3 ${progress <= (goal ?? 0) ? "bg-green-600" : "bg-red-500"}`}
+              // Ajout d'une vérification pour la division par zéro
               style={{ width: `${Math.min(100, ((progress / (goal || 1)) * 100))}%` }}
             />
           </div>

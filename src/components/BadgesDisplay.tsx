@@ -8,19 +8,25 @@ import { todayKey, toDate } from "@/lib/dates";
 type DayDoc = { count: number; target: number };
 type Badge = "bronze" | "argent" | "or";
 
+// Type pour les données que l'on attend de Firestore
+type FirestoreDayData = {
+  count?: number;
+  target?: number;
+};
+
 function computeStreak(daysMap: Map<string, DayDoc>): number {
   let streak = 0;
-  let cursor = toDate(todayKey());
+  // La variable 'cursor' n'est jamais réassignée, donc on peut utiliser 'const'.
+  const cursor = toDate(todayKey());
   for (;;) {
     const key = cursor.toISOString().split("T")[0];
     const d = daysMap.get(key);
-    if (!d) break;
-    if ((d.count ?? 0) <= (d.target ?? 0)) {
-      streak++;
-      cursor.setDate(cursor.getDate() - 1);
-    } else {
+    // Vérification de l'existence des propriétés avant l'accès
+    if (!d || (d.count ?? 0) > (d.target ?? 0)) {
       break;
     }
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
   }
   return streak;
 }
@@ -36,7 +42,8 @@ export default function BadgesDisplay() {
     const unsub = onSnapshot(collection(db, "users", user.uid, "days"), (snap) => {
       const map = new Map<string, DayDoc>();
       snap.docs.forEach((d) => {
-        const x = d.data() as any;
+        // Utilisation du type défini pour les données de Firestore
+        const x = d.data() as FirestoreDayData;
         map.set(d.id, { count: Number(x.count) || 0, target: Number(x.target) || 0 });
       });
 
@@ -103,7 +110,7 @@ export default function BadgesDisplay() {
       {chips}
 
       <div className="text-xs text-gray-500">
-        Objectifs badges : 🥉 3 jours • 🥈 7 jours • 🥇 30 jours consécutifs sous l’objectif.
+        Objectifs badges : 🥉 3 jours • 🥈 7 jours • 🥇 30 jours consécutifs sous l’objectif.
       </div>
     </section>
   );

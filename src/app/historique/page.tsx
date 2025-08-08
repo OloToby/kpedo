@@ -9,21 +9,26 @@ import {
   query,
   documentId,
 } from "firebase/firestore";
-import { onAuthStateChanged, type User } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 import ProgressChart from "@/components/ProgressChart";
 import AuthGuard from "@/components/AuthGuard";
 
 type DayRow = {
-  id: string;    // YYYY-MM-DD
-  date: string;  // = id
-  count: number; // cigarettes consommées
-  target: number;// objectif du jour
+  id: string;      // YYYY-MM-DD
+  date: string;    // = id
+  count: number;   // cigarettes consommées
+  target: number;  // objectif du jour
+};
+
+// Type pour les données que l'on attend de Firestore
+type FirestoreDayData = {
+  count?: number;
+  target?: number;
 };
 
 type WindowOpt = "7" | "30" | "all";
 
 export default function HistoriquePage() {
-  const [user, setUser] = useState<User | null>(null);
   const [data, setData] = useState<DayRow[]>([]);
   const [win, setWin] = useState<WindowOpt>("30");
 
@@ -36,8 +41,6 @@ export default function HistoriquePage() {
 
   useEffect(() => {
     const unsubAuth = onAuthStateChanged(auth, (u) => {
-      setUser(u);
-
       // (re)nettoie l'ancien listener si on change d'utilisateur
       if (unsubDaysRef.current) {
         unsubDaysRef.current();
@@ -65,7 +68,8 @@ export default function HistoriquePage() {
         q,
         (snap) => {
           const rows: DayRow[] = snap.docs.map((d) => {
-            const x = d.data() as any;
+            // Utilisation du type défini pour les données de Firestore
+            const x = d.data() as FirestoreDayData;
             return {
               id: d.id,
               date: d.id,
