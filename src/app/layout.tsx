@@ -1,22 +1,16 @@
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 
-export const viewport = {
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 1,
+export const metadata: Metadata = {
+  title: "Kpedo, carnet de réduction du tabac",
+  description: "Un carnet pour compter ses cigarettes et en fumer moins. Sans compte, les données restent sur l'appareil.",
 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f3efe6" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <body style={{ backgroundColor: "var(--bg-cigarette)" }}>
-        <Header />
-        <div className="container-page py-6">{children}</div>
-        <Footer />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
-
